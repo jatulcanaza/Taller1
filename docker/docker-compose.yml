@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    container_name: mi_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASS}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - pokeapp_pokeapp_db_data:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+
+  backend:
+    image: juantulcanaza/mi-backend:1.0  # ← Imagen de Docker Hub
+    container_name: mi_backend
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_USER: ${DB_USER}
+      DB_PASS: ${DB_PASS}
+      DB_NAME: ${DB_NAME}
+
+  frontend:
+    image: juantulcanaza/mi-frontend:1.0 # ← Imagen de Docker Hub
+    container_name: mi_frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+volumes:
+  pokeapp_pokeapp_db_data:
